@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IncluiApp — Plataforma</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --teal:#0d9488;--teal2:#f0fdfa;--teal3:#99f6e4;--teal4:#0f766e;
+  --ink:#1a1a1a;--ink2:#374151;--ink3:#6b7280;--ink4:#9ca3af;
+  --cream:#faf9f6;--warm:#e5e0d8;--cream2:#f4f1eb;
+  --rose:#be123c;--rose2:#fff1f2;
+  --accent:#d97706;--accent2:#fffbeb;
+  --purple:#7c3aed;--purple2:#f5f3ff;
+  --display:'DM Serif Display',serif;
+  --body:'DM Sans',sans-serif;
+  --sidebar:240px;
+}
+body{font-family:var(--body);background:var(--cream);color:var(--ink);display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar);min-height:100vh;background:var(--ink);
+  position:fixed;top:0;left:0;z-index:50;display:flex;flex-direction:column;
+  padding:0 0 24px;
+}
+.sidebar-logo{
+  padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,.06);
+  font-family:var(--display);font-size:20px;font-weight:700;color:#fff;
+  letter-spacing:-.2px;
+}
+.sidebar-logo span{color:var(--teal3)}
+.sidebar-nav{flex:1;padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;
+  font-size:13px;font-weight:500;color:rgba(255,255,255,.55);cursor:pointer;
+  transition:all .2s;border:none;background:none;width:100%;text-align:left;
+}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,.06)}
+.nav-item.active{color:#fff;background:rgba(13,148,136,.18);color:var(--teal3)}
+.nav-item svg{flex-shrink:0;opacity:.7}
+.nav-item.active svg{opacity:1}
+.nav-section{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(255,255,255,.2);padding:16px 12px 6px;margin-top:4px}
+.sidebar-user{
+  padding:12px 12px 0;border-top:1px solid rgba(255,255,255,.06);margin-top:8px;
+  display:flex;align-items:center;gap:10px;
+}
+.avatar{width:32px;height:32px;border-radius:50%;background:rgba(13,148,136,.25);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--teal3);flex-shrink:0}
+.user-name{font-size:12px;font-weight:600;color:#fff}
+.user-role{font-size:10.5px;color:rgba(255,255,255,.35)}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);flex:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* TOPBAR */
+.topbar{
+  height:56px;border-bottom:1px solid var(--warm);background:rgba(250,249,246,.95);
+  backdrop-filter:blur(12px);position:sticky;top:0;z-index:40;
+  padding:0 28px;display:flex;align-items:center;justify-content:space-between;
+}
+.topbar-title{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.2px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.badge-alert{
+  background:var(--rose2);color:var(--rose);font-size:11px;font-weight:700;
+  padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px;cursor:pointer;
+}
+.btn{
+  padding:7px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;
+  font-family:var(--body);border:none;transition:all .2s;
+}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover{background:var(--teal4)}
+.btn-outline{background:transparent;border:1.5px solid var(--warm);color:var(--ink2)}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal)}
+
+/* CONTENT */
+.content{padding:24px 28px;flex:1}
+.page{display:none}
+.page.active{display:block}
+
+/* GRID STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{
+  background:#fff;border-radius:14px;padding:18px 20px;border:1px solid var(--warm);
+  position:relative;overflow:hidden;
+}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--bar,var(--teal))}
+.stat-label{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.stat-value{font-family:var(--display);font-size:32px;font-weight:700;color:var(--ink);line-height:1}
+.stat-sub{font-size:11px;color:var(--ink4);margin-top:6px}
+.stat-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;
+  padding:3px 8px;border-radius:20px;margin-top:8px}
+
+/* CARDS */
+.card{background:#fff;border-radius:14px;border:1px solid var(--warm);overflow:hidden}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--warm);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:700;color:var(--ink)}
+.card-body{padding:0}
+
+/* TABLE */
+.table{width:100%;border-collapse:collapse}
+.table th{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink4);
+  padding:10px 20px;text-align:left;border-bottom:1px solid var(--warm);background:var(--cream2)}
+.table td{padding:12px 20px;border-bottom:1px solid rgba(229,224,216,.5);font-size:13px;color:var(--ink2)}
+.table tr:last-child td{border-bottom:none}
+.table tr:hover td{background:var(--cream2)}
+.tag{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px}
+
+/* GRID 2 */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+
+/* ALERT ITEM */
+.alert-item{
+  display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid rgba(229,224,216,.5);
+}
+.alert-item:last-child{border-bottom:none}
+.alert-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.alert-text{font-size:13px;color:var(--ink2);flex:1}
+.alert-date{font-size:11px;color:var(--ink4)}
+
+/* ALUNO CARD */
+.aluno-card{
+  padding:16px;border-bottom:1px solid rgba(229,224,216,.5);
+  display:flex;align-items:center;gap:12px;cursor:pointer;transition:background .15s;
+}
+.aluno-card:hover{background:var(--cream2)}
+.aluno-card:last-child{border-bottom:none}
+.aluno-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.aluno-info{flex:1}
+.aluno-name{font-size:13px;font-weight:700;color:var(--ink)}
+.aluno-diag{font-size:11px;color:var(--ink4);margin-top:1px}
+.progress-bar{height:5px;background:#f1f5f9;border-radius:5px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#0d9488,#5eead4)}
+
+/* PEI PAGE */
+.wizard-steps{display:flex;align-items:center;gap:0;margin-bottom:28px}
+.step{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600}
+.step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.step-line{flex:1;height:2px;background:var(--warm);margin:0 8px}
+.step.done .step-num{background:var(--teal);color:#fff}
+.step.active .step-num{background:var(--ink);color:#fff}
+.step.todo .step-num{background:var(--warm);color:var(--ink4)}
+.step.done .step-label{color:var(--teal4)}
+.step.active .step-label{color:var(--ink)}
+.step.todo .step-label{color:var(--ink4)}
+
+.form-group{margin-bottom:18px}
+.form-label{font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:6px;display:block;letter-spacing:.03em}
+.form-input{
+  width:100%;padding:10px 14px;border-radius:8px;border:1.5px solid var(--warm);
+  font-size:13px;font-family:var(--body);color:var(--ink);background:#fff;
+  transition:border-color .2s;outline:none;
+}
+.form-input:focus{border-color:var(--teal)}
+.form-textarea{min-height:80px;resize:vertical}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+
+/* CHAT */
+.chat-container{display:flex;flex-direction:column;height:420px}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:10px 13px;border-radius:12px;font-size:12.5px;line-height:1.6}
+.msg-bot{background:var(--cream2);color:var(--ink2);border-bottom-left-radius:3px;align-self:flex-start}
+.msg-user{background:var(--teal);color:#fff;border-bottom-right-radius:3px;align-self:flex-end}
+.chat-input{padding:12px;border-top:1px solid var(--warm);display:flex;gap:8px}
+.chat-field{
+  flex:1;padding:9px 14px;border-radius:20px;border:1.5px solid var(--warm);
+  font-size:13px;font-family:var(--body);outline:none;
+}
+.chat-field:focus{border-color:var(--teal)}
+.chat-send{
+  width:36px;height:36px;border-radius:50%;background:var(--teal);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+
+/* COMPLIANCE */
+.compliance-item{
+  display:flex;align-items:center;gap:14px;padding:14px 20px;
+  border-bottom:1px solid rgba(229,224,216,.5);
+}
+.compliance-item:last-child{border-bottom:none}
+.compliance-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.compliance-title{font-size:13px;font-weight:700;color:var(--ink)}
+.compliance-sub{font-size:11.5px;color:var(--ink4);margin-top:2px}
+.compliance-status{margin-left:auto;text-align:right}
+
+/* ANIMATIONS */
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.page.active .stats-grid,.page.active .grid-2,.page.active .grid-3,.page.active .card{
+  animation:fadeup .3s ease both;
+}
+.page.active .stats-grid{animation-delay:.05s}
+.page.active .grid-2{animation-delay:.1s}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--warm);border-radius:4px}
+
+/* MOBILE OVERLAY */
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:49;opacity:0;pointer-events:none;transition:opacity .3s;display:block}
+.sidebar-overlay.open{opacity:1;pointer-events:all}
+.hamburger{display:none;align-items:center;justify-content:center;width:36px;height:36px;border:none;background:none;cursor:pointer;border-radius:8px;flex-shrink:0;margin-right:8px}
+.hamburger:hover{background:var(--cream2)}
+
+/* BOTTOM NAV */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:50;background:#fff;border-top:1px solid var(--warm);padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+.bottom-nav-items{display:flex;justify-content:space-around}
+.bottom-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 8px;border:none;background:none;cursor:pointer;font-family:var(--body);font-size:9px;font-weight:600;color:var(--ink4);border-radius:8px}
+.bottom-nav-item.active{color:var(--teal)}
+.bottom-nav-item svg{opacity:.55}
+.bottom-nav-item.active svg{opacity:1}
+
+/* TABLE SCROLL */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+@media(max-width:768px){
+  body{display:block}
+  .sidebar{width:260px;transform:translateX(-100%);transition:transform .28s ease;z-index:50}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0 !important;padding-bottom:68px}
+  .topbar{padding:0 14px;height:52px}
+  .topbar-title{font-size:15px}
+  .topbar-right .badge-alert{padding:6px 8px}
+  .hamburger{display:flex}
+  .content{padding:14px}
+  .stats-grid{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .stat-value{font-size:24px}
+  .stat-card{padding:12px 14px}
+  .grid-2,.grid-3{grid-template-columns:1fr;gap:12px;margin-bottom:14px}
+  .table th,.table td{padding:9px 12px;font-size:11.5px}
+  .wizard-steps{overflow-x:auto;padding-bottom:4px}
+  .step-label{display:none}
+  .step-line{min-width:16px}
+  .chat-container{height:320px}
+  .alert-item{flex-wrap:wrap}
+  .alert-item .btn{width:100%;margin-top:6px}
+  .compliance-item{flex-wrap:wrap;gap:8px}
+  .bottom-nav{display:block}
+  #page-pei>div:first-child{padding:14px}
+  #page-pei>div:first-child>div:first-child{flex-wrap:wrap;gap:10px}
+}
+@media(max-width:390px){
+  .content{padding:10px}
+  .stats-grid{gap:8px}
+  .stat-value{font-size:20px}
+  .topbar{padding:0 10px}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+<div class="sidebar-logo" style="display:flex;align-items:center;justify-content:space-between">
+  <span>Inclui<span style="color:var(--teal3)">App</span></span>
+  <button onclick="closeSidebar()" style="background:none;border:none;cursor:pointer;padding:4px;display:flex;align-items:center">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+</div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+    <button class="nav-item active" onclick="showPage('dashboard',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" onclick="showPage('alunos',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Alunos NEE
+    </button>
+    <button class="nav-item" onclick="showPage('pei',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      PEI Digital
+    </button>
+    <button class="nav-item" onclick="showPage('relatorios',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Relatórios
+    </button>
+    <div class="nav-section">Ferramentas</div>
+    <button class="nav-item" onclick="showPage('assistente',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Assistente IA
+    </button>
+    <button class="nav-item" onclick="showPage('compliance',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Compliance Legal
+    </button>
+    <button class="nav-item" onclick="showPage('familias',this)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Portal Famílias
+    </button>
+  </nav>
+  <div class="sidebar-user">
+    <div class="avatar">CA</div>
+    <div>
+      <div class="user-name">Coord. Ana</div>
+      <div class="user-role">Coordenadora Inclusiva</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center">
+    <button class="hamburger" onclick="openSidebar()" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="topbar-title" id="page-title">Dashboard</div>
+  </div>
+    <div class="topbar-right">
+      <div class="badge-alert">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+        3 alertas urgentes
+      </div>
+      <button class="btn btn-teal" style="font-size:12px">+ Novo aluno</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card" style="--bar:var(--teal)">
+          <div class="stat-label">Alunos NEE ativos</div>
+          <div class="stat-value">24</div>
+          <div class="stat-sub">Em 6 turmas</div>
+          <span class="stat-badge" style="background:#f0fdfa;color:#0f766e">↑ 3 este mês</span>
+        </div>
+        <div class="stat-card" style="--bar:var(--purple)">
+          <div class="stat-label">PEIs em dia</div>
+          <div class="stat-value">19</div>
+          <div class="stat-sub">5 precisam de revisão</div>
+          <span class="stat-badge" style="background:#f5f3ff;color:#7c3aed">79% conformidade</span>
+        </div>
+        <div class="stat-card" style="--bar:var(--accent)">
+          <div class="stat-label">Relatórios pendentes</div>
+          <div class="stat-value">7</div>
+          <div class="stat-sub">Vencimento em 12 dias</div>
+          <span class="stat-badge" style="background:#fffbeb;color:#b45309">⚠ Ação necessária</span>
+        </div>
+        <div class="stat-card" style="--bar:var(--rose)">
+          <div class="stat-label">Laudos vencendo</div>
+          <div class="stat-value">3</div>
+          <div class="stat-sub">Nos próximos 30 dias</div>
+          <span class="stat-badge" style="background:#fff1f2;color:#be123c">Renovação urgente</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Alunos — visão rápida</span>
+            <button class="btn btn-outline" onclick="showPage('alunos',null)" style="font-size:11px;padding:5px 12px">Ver todos</button>
+          </div>
+          <div class="card-body">
+            <div class="aluno-card" onclick="showPage('pei',null)">
+              <div class="aluno-avatar" style="background:#f0fdfa;color:#0d9488">LM</div>
+              <div class="aluno-info">
+                <div class="aluno-name">Lucas M. <span style="font-weight:400;color:var(--ink4)">· 4º A</span></div>
+                <div class="aluno-diag">TEA nível 2 · Mediadora: Ana Lima</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:72%"></div></div>
+              </div>
+              <span class="tag" style="background:#f0fdfa;color:#0f766e;font-size:10px">72%</span>
+            </div>
+            <div class="aluno-card">
+              <div class="aluno-avatar" style="background:#f5f3ff;color:#7c3aed">BS</div>
+              <div class="aluno-info">
+                <div class="aluno-name">Beatriz S. <span style="font-weight:400;color:var(--ink4)">· 2º B</span></div>
+                <div class="aluno-diag">TDAH · Sem mediadora</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
+              </div>
+              <span class="tag" style="background:#f5f3ff;color:#7c3aed;font-size:10px">45%</span>
+            </div>
+            <div class="aluno-card">
+              <div class="aluno-avatar" style="background:#fffbeb;color:#b45309">GR</div>
+              <div class="aluno-info">
+                <div class="aluno-name">Gabriel R. <span style="font-weight:400;color:var(--ink4)">· 6º C</span></div>
+                <div class="aluno-diag">Síndrome de Down · Laudo vence em 12 dias</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:88%"></div></div>
+              </div>
+              <span class="tag" style="background:#fff1f2;color:#be123c;font-size:10px">⚠</span>
+            </div>
+            <div class="aluno-card">
+              <div class="aluno-avatar" style="background:#ecfdf5;color:#047857">MF</div>
+              <div class="aluno-info">
+                <div class="aluno-name">Maria F. <span style="font-weight:400;color:var(--ink4)">· 1º A</span></div>
+                <div class="aluno-diag">Dislexia severa · Relatório pendente</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+              </div>
+              <span class="tag" style="background:#ecfdf5;color:#047857;font-size:10px">60%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Alertas legais</span>
+            <button class="btn btn-outline" onclick="showPage('compliance',null)" style="font-size:11px;padding:5px 12px">Ver compliance</button>
+          </div>
+          <div class="card-body">
+            <div class="alert-item">
+              <div class="alert-dot" style="background:#ef4444"></div>
+              <div style="flex:1">
+                <div class="alert-text" style="font-weight:600;color:var(--rose)">Laudo de Gabriel R. vence em 12 dias</div>
+                <div style="font-size:11px;color:var(--ink4)">Síndrome de Down · 6º C</div>
+              </div>
+              <button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Renovar</button>
+            </div>
+            <div class="alert-item">
+              <div class="alert-dot" style="background:#f59e0b"></div>
+              <div style="flex:1">
+                <div class="alert-text" style="font-weight:600;color:var(--accent)">7 relatórios bimestrais pendentes</div>
+                <div style="font-size:11px;color:var(--ink4)">Prazo: 20 dias · Decreto 12.686/2025</div>
+              </div>
+              <button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Gerar</button>
+            </div>
+            <div class="alert-item">
+              <div class="alert-dot" style="background:#f59e0b"></div>
+              <div style="flex:1">
+                <div class="alert-text" style="font-weight:600;color:var(--accent)">Mediadora sem alocação — 2 alunos</div>
+                <div style="font-size:11px;color:var(--ink4)">Beatriz S. e Carlos N.</div>
+              </div>
+              <button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Alocar</button>
+            </div>
+            <div class="alert-item">
+              <div class="alert-dot" style="background:#22c55e"></div>
+              <div style="flex:1">
+                <div class="alert-text">Relatório de Lucas M. enviado ✓</div>
+                <div style="font-size:11px;color:var(--ink4)">Família notificada · há 2 dias</div>
+              </div>
+            </div>
+            <div class="alert-item">
+              <div class="alert-dot" style="background:#22c55e"></div>
+              <div style="flex:1">
+                <div class="alert-text">PEI de Maria F. assinado ✓</div>
+                <div style="font-size:11px;color:var(--ink4)">Equipe multidisciplinar · há 5 dias</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALUNOS -->
+    <div class="page" id="page-alunos">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div>
+          <div style="font-size:12px;color:var(--ink4);margin-bottom:2px">24 alunos com NEE cadastrados</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input class="form-input" style="width:220px;padding:7px 12px" placeholder="Buscar aluno..."/>
+          <button class="btn btn-teal">+ Cadastrar aluno</button>
+        </div>
+      </div>
+      <div class="card">
+        div class="table-wrap"><<div class="table-wrap"><table class="table">
+          <thead>
+            <tr>
+              <th>Aluno</th><th>Diagnóstico</th><th>Turma</th><th>Mediadora</th><th>PEI</th><th>Laudo</th><th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div style="font-weight:700;color:var(--ink)">Lucas M.</div><div style="font-size:11px;color:var(--ink4)">9 anos</div></td>
+              <td><span class="tag" style="background:#f0fdfa;color:#0f766e">TEA nível 2</span></td>
+              <td>4º A</td>
+              <td>Ana Lima</td>
+              <td><span class="tag" style="background:#f0fdfa;color:#0f766e">Ativo · 72%</span></td>
+              <td><span class="tag" style="background:#ecfdf5;color:#047857">Válido</span></td>
+              <td><button class="btn btn-outline" onclick="showPage('pei',null)" style="font-size:11px;padding:4px 10px">Ver PEI</button></td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:700;color:var(--ink)">Beatriz S.</div><div style="font-size:11px;color:var(--ink4)">7 anos</div></td>
+              <td><span class="tag" style="background:#f5f3ff;color:#7c3aed">TDAH</span></td>
+              <td>2º B</td>
+              <td><span style="color:var(--rose);font-weight:600">Sem mediadora</span></td>
+              <td><span class="tag" style="background:#fffbeb;color:#b45309">Revisão · 45%</span></td>
+              <td><span class="tag" style="background:#ecfdf5;color:#047857">Válido</span></td>
+              <td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Ver PEI</button></td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:700;color:var(--ink)">Gabriel R.</div><div style="font-size:11px;color:var(--ink4)">11 anos</div></td>
+              <td><span class="tag" style="background:#fef9c3;color:#a16207">Sínd. Down</span></td>
+              <td>6º C</td>
+              <td>Paula Dias</td>
+              <td><span class="tag" style="background:#f0fdfa;color:#0f766e">Ativo · 88%</span></td>
+              <td><span class="tag" style="background:#fff1f2;color:#be123c">⚠ Vence em 12d</span></td>
+              <td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Ver PEI</button></td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:700;color:var(--ink)">Maria F.</div><div style="font-size:11px;color:var(--ink4)">6 anos</div></td>
+              <td><span class="tag" style="background:#fef2f2;color:#dc2626">Dislexia</span></td>
+              <td>1º A</td>
+              <td>Carla Neves</td>
+              <td><span class="tag" style="background:#f0fdfa;color:#0f766e">Ativo · 60%</span></td>
+              <td><span class="tag" style="background:#ecfdf5;color:#047857">Válido</span></td>
+              <td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Ver PEI</button></td>
+            </tr>
+            <tr>
+              <td><div style="font-weight:700;color:var(--ink)">Carlos N.</div><div style="font-size:11px;color:var(--ink4)">8 anos</div></td>
+              <td><span class="tag" style="background:#f0fdfa;color:#0f766e">TEA nível 1</span></td>
+              <td>3º C</td>
+              <td><span style="color:var(--rose);font-weight:600">Sem mediadora</span></td>
+              <td><span class="tag" style="background:#fffbeb;color:#b45309">Revisão · 30%</span></td>
+              <td><span class="tag" style="background:#ecfdf5;color:#047857">Válido</span></td>
+              <td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Ver PEI</button></td>
+            </tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- PEI -->
+    <div class="page" id="page-pei">
+      <div style="background:#fff;border:1px solid var(--warm);border-radius:14px;padding:24px;margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--warm)">
+          <div class="aluno-avatar" style="background:#f0fdfa;color:#0d9488;width:48px;height:48px;font-size:16px">LM</div>
+          <div>
+            <div style="font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink)">Lucas M.</div>
+            <div style="font-size:12px;color:var(--ink4)">TEA nível 2 · 4º Ano A · Mediadora: Ana Lima</div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px">
+            <span class="tag" style="background:#f0fdfa;color:#0f766e;font-size:11px">PEI Ativo · 72% concluído</span>
+            <button class="btn btn-teal" style="font-size:12px">Salvar PEI</button>
+          </div>
+        </div>
+        <div class="wizard-steps">
+          <div class="step done"><div class="step-num">✓</div><span class="step-label">Diagnóstico</span></div>
+          <div class="step-line"></div>
+          <div class="step done"><div class="step-num">✓</div><span class="step-label">Equipe</span></div>
+          <div class="step-line"></div>
+          <div class="step active"><div class="step-num">3</div><span class="step-label">Metas</span></div>
+          <div class="step-line"></div>
+          <div class="step todo"><div class="step-num">4</div><span class="step-label">Estratégias</span></div>
+          <div class="step-line"></div>
+          <div class="step todo"><div class="step-num">5</div><span class="step-label">Assinatura</span></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Metas pedagógicas</span><button class="btn btn-outline" style="font-size:11px;padding:5px 10px">+ Meta</button></div>
+          <div class="card-body" style="padding:16px">
+            <div style="margin-bottom:14px;padding:12px;background:var(--cream2);border-radius:10px;border:1px solid var(--warm)">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                <span style="font-size:12.5px;font-weight:700;color:var(--ink)">Comunicação verbal</span>
+                <span style="font-size:11px;font-weight:700;color:var(--teal)">80%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+              <div style="font-size:11px;color:var(--ink4);margin-top:5px">Ampliar vocabulário funcional em contextos sociais</div>
+            </div>
+            <div style="margin-bottom:14px;padding:12px;background:var(--cream2);border-radius:10px;border:1px solid var(--warm)">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                <span style="font-size:12.5px;font-weight:700;color:var(--ink)">Regulação sensorial</span>
+                <span style="font-size:11px;font-weight:700;color:var(--teal)">65%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+              <div style="font-size:11px;color:var(--ink4);margin-top:5px">Identificar e usar estratégias de autorregulação</div>
+            </div>
+            <div style="padding:12px;background:var(--cream2);border-radius:10px;border:1px solid var(--warm)">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                <span style="font-size:12.5px;font-weight:700;color:var(--ink)">Inclusão social</span>
+                <span style="font-size:11px;font-weight:700;color:var(--teal)">55%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:55%"></div></div>
+              <div style="font-size:11px;color:var(--ink4);margin-top:5px">Participar de atividades em grupo com mediação</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Estratégias pedagógicas</span></div>
+          <div class="card-body" style="padding:16px">
+            <div class="form-group">
+              <label class="form-label">Adaptações curriculares</label>
+              <textarea class="form-input form-textarea">Provas com tempo estendido (50% a mais). Avaliação oral como alternativa. Material visual de apoio em todas as disciplinas. Antecipação de mudanças de rotina por escrito.</textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Recursos de apoio</label>
+              <textarea class="form-input form-textarea" style="min-height:60px">Fones de ouvido para ambientes barulhentos. Cartão de comunicação alternativa. Agenda visual diária.</textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Observações da mediadora</label>
+              <textarea class="form-input form-textarea" style="min-height:60px">Lucas responde bem à antecipação verbal. Evitar transições abruptas entre atividades.</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RELATÓRIOS -->
+    <div class="page" id="page-relatorios">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div style="font-size:12px;color:var(--ink4)">7 relatórios pendentes · próximo prazo em 12 dias</div>
+        <button class="btn btn-teal">Gerar todos pendentes</button>
+      </div>
+      <div class="card">
+        div class="table-wrap"><<div class="table-wrap"><table class="table">
+          <thead>
+            <tr><th>Aluno</th><th>Tipo</th><th>Bimestre</th><th>Status</th><th>Envio família</th><th>Ações</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:700">Lucas M.</td>
+              <td>Bimestral</td><td>1º Bimestre 2025</td>
+              <td><span class="tag" style="background:#ecfdf5;color:#047857">Enviado</span></td>
+              <td style="font-size:12px;color:var(--ink4)">há 2 dias</td>
+              <td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Visualizar</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700">Gabriel R.</td>
+              <td>Bimestral</td><td>1º Bimestre 2025</td>
+              <td><span class="tag" style="background:#ecfdf5;color:#047857">Enviado</span></td>
+              <td style="font-size:12px;color:var(--ink4)">há 4 dias</td>
+              <td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Visualizar</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700">Beatriz S.</td>
+              <td>Bimestral</td><td>1º Bimestre 2025</td>
+              <td><span class="tag" style="background:#fffbeb;color:#b45309">Rascunho</span></td>
+              <td style="font-size:12px;color:var(--ink4)">—</td>
+              <td><button class="btn btn-teal" style="font-size:11px;padding:4px 10px">Gerar IA</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700">Maria F.</td>
+              <td>Bimestral</td><td>1º Bimestre 2025</td>
+              <td><span class="tag" style="background:#fff1f2;color:#be123c">Pendente</span></td>
+              <td style="font-size:12px;color:var(--ink4)">—</td>
+              <td><button class="btn btn-teal" style="font-size:11px;padding:4px 10px">Gerar IA</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700">Carlos N.</td>
+              <td>Bimestral</td><td>1º Bimestre 2025</td>
+              <td><span class="tag" style="background:#fff1f2;color:#be123c">Pendente</span></td>
+              <td style="font-size:12px;color:var(--ink4)">—</td>
+              <td><button class="btn btn-teal" style="font-size:11px;padding:4px 10px">Gerar IA</button></td>
+            </tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ASSISTENTE IA -->
+    <div class="page" id="page-assistente">
+      <div class="grid-2" style="margin-bottom:0">
+        <div>
+          <div style="margin-bottom:16px">
+            <label class="form-label">Selecionar aluno</label>
+            <select class="form-input form-select">
+              <option>Lucas M. — TEA nível 2</option>
+              <option>Beatriz S. — TDAH</option>
+              <option>Gabriel R. — Síndrome de Down</option>
+              <option>Maria F. — Dislexia</option>
+            </select>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="card-header" style="background:linear-gradient(135deg,#0d9488,#0f766e)">
+              <div>
+                <div style="font-size:13px;font-weight:700;color:#fff">Assistente do Lucas M.</div>
+                <div style="font-size:10.5px;color:rgba(255,255,255,.7)">TEA nível 2 · PEI ativo · Mediadora: Ana Lima</div>
+              </div>
+              <div style="width:8px;height:8px;background:#4ade80;border-radius:50%"></div>
+            </div>
+            <div class="chat-container">
+              <div class="chat-messages" id="chat-msgs">
+                <div class="msg msg-bot">Olá! Sou o assistente especializado no Lucas. Conheço seu diagnóstico de TEA nível 2, suas metas atuais e as estratégias da Ana Lima. Como posso ajudar?</div>
+                <div class="msg msg-user">Ele está tendo crises no supermercado. O que faço?</div>
+                <div class="msg msg-bot">Para o Lucas, com hipersensibilidade sonora e visual, supermercados são ambientes de alto estímulo. Estratégia recomendada: use fones antes de entrar, escolha horários menos movimentados e antecipe visualmente o percurso. Quer que eu detalhe o protocolo que a Ana Lima usa com ele?</div>
+              </div>
+              <div class="chat-input">
+                <input class="chat-field" id="chat-input" placeholder="Pergunte sobre o Lucas..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+                <button class="chat-send" onclick="sendMsg()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="align-self:start">
+          <div class="card-header"><span class="card-title">Perguntas frequentes</span></div>
+          <div class="card-body" style="padding:12px">
+            {['Como lidar com crises sensoriais em casa?','O que é hipersensibilidade sonora?','Como adaptar a hora do dever de casa?','Estratégias para momentos de frustração','Como comunicar mudanças de rotina?'].map((q,i) => `
+            <div onclick="askQuestion('${q}')" style="padding:9px 12px;border-radius:8px;font-size:12.5px;color:var(--ink2);cursor:pointer;transition:background .15s;margin-bottom:4px;border:1px solid var(--warm)"
+              onmouseover="this.style.background='var(--cream2)'" onmouseout="this.style.background='transparent'">${q}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPLIANCE -->
+    <div class="page" id="page-compliance">
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card" style="--bar:#ef4444">
+          <div class="stat-label">Laudos vencendo</div>
+          <div class="stat-value" style="color:var(--rose)">3</div>
+          <div class="stat-sub">Nos próximos 30 dias</div>
+        </div>
+        <div class="stat-card" style="--bar:#f59e0b">
+          <div class="stat-label">Relatórios pendentes</div>
+          <div class="stat-value" style="color:var(--accent)">7</div>
+          <div class="stat-sub">Prazo em 12 dias</div>
+        </div>
+        <div class="stat-card" style="--bar:#22c55e">
+          <div class="stat-label">Conformidade geral</div>
+          <div class="stat-value" style="color:#15803d">79%</div>
+          <div class="stat-sub">19 de 24 alunos</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Checklist legal — LBI 13.146/2015</span></div>
+          <div class="card-body">
+            <div class="compliance-item">
+              <div class="compliance-icon" style="background:#ecfdf5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div><div class="compliance-title">PEI elaborado para todos os alunos</div><div class="compliance-sub">19 de 24 alunos com PEI ativo</div></div>
+              <span class="tag" style="background:#ecfdf5;color:#047857">79%</span>
+            </div>
+            <div class="compliance-item">
+              <div class="compliance-icon" style="background:#fff1f2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#be123c" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+              <div><div class="compliance-title">Mediadores alocados</div><div class="compliance-sub">2 alunos sem mediadora alocada</div></div>
+              <span class="tag" style="background:#fff1f2;color:#be123c">⚠ Ação</span>
+            </div>
+            <div class="compliance-item">
+              <div class="compliance-icon" style="background:#fffbeb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+              <div><div class="compliance-title">Laudos válidos</div><div class="compliance-sub">3 laudos vencendo em 30 dias</div></div>
+              <span class="tag" style="background:#fffbeb;color:#b45309">Atenção</span>
+            </div>
+            <div class="compliance-item">
+              <div class="compliance-icon" style="background:#ecfdf5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div><div class="compliance-title">Adaptações curriculares documentadas</div><div class="compliance-sub">Todos os alunos com PEI ativo</div></div>
+              <span class="tag" style="background:#ecfdf5;color:#047857">OK</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Decreto 12.686/2025 — Seduc-SP</span></div>
+          <div class="card-body">
+            <div class="compliance-item">
+              <div class="compliance-icon" style="background:#fff1f2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#be123c" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div>
+              <div><div class="compliance-title">Relatórios bimestrais enviados</div><div class="compliance-sub">7 pendentes · 17 enviados</div></div>
+              <span class="tag" style="background:#fff1f2;color:#be123c">71%</span>
+            </div>
+            <div class="compliance-item">
+              <div class="compliance-icon" style="background:#ecfdf5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div><div class="compliance-title">Comunicação com famílias</div><div class="compliance-sub">Portal ativo para todas as famílias</div></div>
+              <span class="tag" style="background:#ecfdf5;color:#047857">OK</span>
+            </div>
+            <div class="compliance-item">
+              <div class="compliance-icon" style="background:#ecfdf5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div><div class="compliance-title">Estratégias pedagógicas documentadas</div><div class="compliance-sub">Registradas no PEI de cada aluno</div></div>
+              <span class="tag" style="background:#ecfdf5;color:#047857">OK</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAMÍLIAS -->
+    <div class="page" id="page-familias">
+      <div class="grid-3">
+        <div class="stat-card" style="--bar:var(--teal)">
+          <div class="stat-label">Famílias ativas</div>
+          <div class="stat-value">22</div>
+          <div class="stat-sub">de 24 alunos</div>
+        </div>
+        <div class="stat-card" style="--bar:var(--purple)">
+          <div class="stat-label">Mensagens hoje</div>
+          <div class="stat-value">14</div>
+          <div class="stat-sub">3 não respondidas</div>
+        </div>
+        <div class="stat-card" style="--bar:var(--accent)">
+          <div class="stat-label">Reuniões agendadas</div>
+          <div class="stat-value">5</div>
+          <div class="stat-sub">Esta semana</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Comunicações recentes</span></div>
+        div class="table-wrap"><<div class="table-wrap"><table class="table">
+          <thead>
+            <tr><th>Família</th><th>Aluno</th><th>Última mensagem</th><th>Status</th><th>Ações</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:700">Família Martins</td>
+              <td>Lucas M.</td>
+              <td style="font-size:12px;color:var(--ink4)">Perguntou sobre crises em casa · há 1h</td>
+              <td><span class="tag" style="background:#fffbeb;color:#b45309">Respondida pelo IA</span></td>
+              <td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Ver chat</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700">Família Santos</td>
+              <td>Beatriz S.</td>
+              <td style="font-size:12px;color:var(--ink4)">Relatório recebido · há 2h</td>
+              <td><span class="tag" style="background:#ecfdf5;color:#047857">Lido</span></td>
+              <td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Ver chat</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700">Família Rodrigues</td>
+              <td>Gabriel R.</td>
+              <td style="font-size:12px;color:var(--ink4)">Agendou reunião para sexta · há 3h</td>
+              <td><span class="tag" style="background:#ecfdf5;color:#047857">Confirmado</span></td>
+              <td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Ver chat</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700">Família Ferreira</td>
+              <td>Maria F.</td>
+              <td style="font-size:12px;color:var(--ink4)">Perguntou sobre mediadora · há 5h</td>
+              <td><span class="tag" style="background:#fff1f2;color:#be123c">Não respondida</span></td>
+              <td><button class="btn btn-teal" style="font-size:11px;padding:4px 10px">Responder</button></td>
+            </tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+const titles = {
+  dashboard:'Dashboard',alunos:'Alunos NEE',pei:'PEI Digital — Lucas M.',
+  relatorios:'Relatórios Bimestrais',assistente:'Assistente IA',
+  compliance:'Compliance Legal',familias:'Portal Famílias'
+}
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'))
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'))
+  document.getElementById('page-'+id).classList.add('active')
+  document.getElementById('page-title').textContent = titles[id]
+  if(btn) btn.classList.add('active')
+  else {
+    document.querySelectorAll('.nav-item').forEach(n=>{
+      if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'")) n.classList.add('active')
+    })
+  }
+}
+
+const respostas = {
+  'Como lidar com crises sensoriais em casa?':'Para o Lucas, durante crises sensoriais em casa, a primeira estratégia é reduzir estímulos: luzes baixas, ambiente silencioso e espaço físico previsível. A Ana Lima usa a técnica de "espaço de calma" com ele — um cantinho com itens sensoriais reguladores como bola de apertar e cobertor pesado.',
+  'O que é hipersensibilidade sonora?':'Hipersensibilidade sonora significa que o sistema nervoso do Lucas processa sons de forma mais intensa que o habitual. Sons que parecem normais para nós podem ser dolorosos para ele. Fones abafadores, aviso prévio de ruídos e rotinas previsíveis ajudam muito no dia a dia.',
+  'Como adaptar a hora do dever de casa?':'Para o Lucas: sessões curtas de 15-20 minutos com pausas sensoriais, ambiente silencioso sem TV, antecipação verbal do que será feito, e reforço positivo imediato. Evite fazer deveres após situações estressantes do dia.',
+  'Estratégias para momentos de frustração':'Quando o Lucas se frustra: não insista na tarefa naquele momento, use linguagem simples e calma, ofereça escolhas simples para retomar controle ("quer água ou suco?"), e aguarde ele se regular antes de retomar. A Ana Lima usa cartão visual de emoções com ele.',
+  'Como comunicar mudanças de rotina?':'O Lucas precisa de antecipação: avise mudanças com pelo menos 24h de antecedência sempre que possível, use agenda visual, e quando a mudança for inevitável, explique em linguagem concreta o que vai acontecer e o que virá depois.'
+}
+
+function askQuestion(q) {
+  const msgs = document.getElementById('chat-msgs')
+  msgs.innerHTML += `<div class="msg msg-user">${q}</div>`
+  setTimeout(()=>{
+    msgs.innerHTML += `<div class="msg msg-bot">${respostas[q]||'Entendi sua dúvida. Com base no PEI atual do Lucas e nas estratégias registradas pela Ana Lima, posso orientar melhor. Pode me dar mais detalhes?'}</div>`
+    msgs.scrollTop = msgs.scrollHeight
+  },700)
+  msgs.scrollTop = msgs.scrollHeight
+}
+
+function sendMsg() {
+  const input = document.getElementById('chat-input')
+  const txt = input.value.trim()
+  if(!txt) return
+  const msgs = document.getElementById('chat-msgs')
+  msgs.innerHTML += `<div class="msg msg-user">${txt}</div>`
+  input.value = ''
+  msgs.scrollTop = msgs.scrollHeight
+  setTimeout(()=>{
+    msgs.innerHTML += `<div class="msg msg-bot">Com base no PEI atual do Lucas e no diagnóstico de TEA nível 2, posso ajudar com essa situação. As estratégias registradas pela mediadora Ana Lima indicam que abordagens visuais e antecipação verbal funcionam bem com ele. Quer que eu detalhe alguma estratégia específica?</div>`
+    msgs.scrollTop = msgs.scrollHeight
+  },800)
+}
+
+function openSidebar(){
+  document.querySelector('.sidebar').classList.add('open')
+  document.getElementById('sidebar-overlay').classList.add('open')
+  document.body.style.overflow='hidden'
+}
+function closeSidebar(){
+  document.querySelector('.sidebar').classList.remove('open')
+  document.getElementById('sidebar-overlay').classList.remove('open')
+  document.body.style.overflow=''
+}
+function setBottomActive(el){
+  document.querySelectorAll('.bottom-nav-item').forEach(b=>b.classList.remove('active'))
+  el.classList.add('active')
+}
+// Original showPage wraps with sidebar close on mobile
+const _origShowPage = showPage
+// Patch nav items to also close sidebar
+document.querySelectorAll('.nav-item').forEach(btn=>{
+  const orig = btn.getAttribute('onclick')
+  btn.addEventListener('click',()=>{ if(window.innerWidth<=768) closeSidebar() })
+})
+
+// Render FAQ buttons
+document.querySelector('#page-assistente .card-body').innerHTML = 
+  ['Como lidar com crises sensoriais em casa?','O que é hipersensibilidade sonora?','Como adaptar a hora do dever de casa?','Estratégias para momentos de frustração','Como comunicar mudanças de rotina?']
+  .map(q=>`<div onclick="askQuestion('${q}')" style="padding:9px 12px;border-radius:8px;font-size:12.5px;color:var(--ink2);cursor:pointer;transition:background .15s;margin-bottom:4px;border:1px solid var(--warm)" onmouseover="this.style.background='var(--cream2)'" onmouseout="this.style.background='transparent'">${q}</div>`).join('')
+</script>
+
+<!-- BOTTOM NAV MOBILE -->
+<nav class="bottom-nav" id="bottom-nav">
+  <div class="bottom-nav-items">
+    <button class="bottom-nav-item active" onclick="showPage('dashboard',null);setBottomActive(this)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Início
+    </button>
+    <button class="bottom-nav-item" onclick="showPage('alunos',null);setBottomActive(this)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Alunos
+    </button>
+    <button class="bottom-nav-item" onclick="showPage('pei',null);setBottomActive(this)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      PEI
+    </button>
+    <button class="bottom-nav-item" onclick="showPage('assistente',null);setBottomActive(this)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      IA
+    </button>
+    <button class="bottom-nav-item" onclick="showPage('compliance',null);setBottomActive(this)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Legal
+    </button>
+  </div>
+</nav>
+
+</body>
+</html>
